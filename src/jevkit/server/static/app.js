@@ -968,7 +968,7 @@
     error: $("#eval-error"), progress: $("#eval-progress"), progressBar: $("#eval-progress-bar"),
     progressText: $("#eval-progress-text"),
     results: $("#eval-results"), summary: $("#eval-summary"), systems: $("#eval-systems"),
-    filter: $("#eval-filter"),
+    filter: $("#eval-filter"), stats: $("#eval-stats"), tip: $("#chart-tip"),
     rows: $("#eval-rows"), head: $("#eval-head"), xlsx: $("#eval-xlsx"), csv: $("#eval-csv"),
   };
   const evalFiles = { golden: null, outputs: null, single: null, judge: null };
@@ -1070,8 +1070,14 @@
       const mean = (key) => (graded.length ? graded.reduce((s, r) => s + (r[key] || 0), 0) / graded.length : null);
       const costs = rows.map((r) => r.pipeline_cost).filter((c) => typeof c === "number");
       const cost = costs.length ? costs.reduce((a, b) => a + b, 0) : null;
+      const missed = count("error") + count("skipped");
       return h("tr", {},
         h("td", {}, h("span", { class: "system-tag", text: prettySystem(name) })),
+        h("td", {
+          class: "num",
+          title: missed ? `${plural(missed, "answer")} could not be graded (error or skipped)` : "",
+          text: graded.length === rows.length ? String(rows.length) : `${graded.length} of ${rows.length}`,
+        }),
         h("td", { class: "num", text: graded.length ? pct(count("pass") / graded.length) : "–" }),
         h("td", { class: "num", text: String(count("pass")) }),
         h("td", { class: "num", text: String(count("review")) }),
@@ -1081,12 +1087,243 @@
         h("td", { class: "num", text: mean("p_complete") == null ? "–" : pct(mean("p_complete")) }),
         h("td", { class: "num", text: cost == null ? "–" : money(cost) }));
     };
+    const sizes = names.map((name) => evalData.rows.filter((r) => r.system === name).length);
+    const pending = evalData.rows.some((r) => r.verdict === "pending");
+    const missed = evalData.rows.filter((r) => r.verdict === "error" || r.verdict === "skipped").length;
+    const same = sizes.every((n) => n === sizes[0]);
+    const notes = [same
+      ? `Each pipeline answered the same ${sizes[0]} questions, so each row's Pass, Review, Incomplete and Fail add up to ${sizes[0]}.`
+      : "The pipelines answered different numbers of questions; see Answers."];
+    notes.push("Pass rate = pass ÷ graded answers.");
+    if (pending) notes.push("Still grading: the counts grow as answers come in.");
+    else if (missed) notes.push(`${plural(missed, "answer")} could not be graded (error or skipped), so the shorter row shows “graded of total”.`);
     evalEl.systems.replaceChildren(
       h("h3", { text: "Pipelines compared" }),
       h("table", {},
-        h("thead", {}, h("tr", {}, ...["Pipeline", "Pass rate", "Pass", "Review", "Incomplete", "Fail", "Truthful", "Complete", "Pipeline cost"]
+        h("thead", {}, h("tr", {}, ...["Pipeline", "Answers", "Pass rate", "Pass", "Review", "Incomplete", "Fail", "Truthful", "Complete", "Pipeline cost"]
           .map((t, i) => h("th", { class: i ? "num" : "", text: t })))),
-        h("tbody", {}, ...names.map(row))));
+        h("tbody", {}, ...names.map(row))),
+      h("p", { class: "systems-note", text: notes.join(" ") }));
+  }
+
+  /* ---------------- charts below the answers: the current run and earlier runs ---------------- */
+
+  const VERDICT_ORDER = ["pass", "review", "incomplete", "fail"];
+  const VERDICT_NAME = { pass: "Pass", review: "Review", incomplete: "Incomplete", fail: "Fail" };
+  let evalRuns = [];
+
+  const usd = (x) => (x == null ? "–" : x < 0.001 ? `$${x.toFixed(6)}` : money(x));
+  const statsPanel = (title, sub, ...body) => h("section", { class: "glass stats-panel" },
+    h("h3", { text: title }), sub ? h("p", { class: "stats-sub", text: sub }) : null, ...body);
+
+  /** One series per pipeline, or a single series when the file has one answer per question. */
+  function statsSeries() {
+    const names = systemNames();
+    if (names.length) {
+      return names.map((n) => ({ key: n, name: prettySystem(n), rows: evalData.rows.filter((r) => r.system === n) }));
+    }
+    return [{ key: "", name: "All answers", rows: evalData.rows }];
+  }
+
+  function renderStats() {
+    if (!evalData) return;
+    const series = statsSeries();
+    evalEl.stats.replaceChildren(...[verdictPanel(series), certaintyPanel(series), runsPanel(series), judgesPanel()]
+      .filter(Boolean));
+  }
+
+  /** Stacked bar per pipeline: its answers split by verdict, on one shared scale. */
+  function verdictPanel(series) {
+    const max = Math.max(1, ...series.map((s) => s.rows.length));
+    const rows = series.map((s) => {
+      const total = s.rows.length;
+      const counts = Object.fromEntries(VERDICT_ORDER.map((v) => [v, s.rows.filter((r) => r.verdict === v).length]));
+      const graded = s.rows.filter((r) => r.p_truthful != null).length;
+      const pending = s.rows.filter((r) => r.verdict === "pending").length;
+      const summary = `${s.name}: ${VERDICT_ORDER.map((v) => `${counts[v]} ${VERDICT_NAME[v].toLowerCase()}`).join(", ")}, of ${total} answers`;
+      const seg = (cls, n, tip, value, label) => h("span", {
+        class: `vbar-seg ${cls}`, style: `flex-grow:${n}`, tabindex: "0", role: "img",
+        "aria-label": `${tip}: ${value}`, "data-tip": tip, "data-value": value,
+      }, label ? h("b", { text: String(n) }) : null);
+      return h("div", { class: "vbar-row" },
+        h("span", { class: "vbar-name", text: s.name }),
+        h("div", { class: "vbar-track" },
+          h("div", { class: "vbar", role: "group", "aria-label": summary, style: `width:${(total / max) * 100}%` },
+            ...VERDICT_ORDER.filter((v) => counts[v]).map((v) => seg(`v-${v}`, counts[v], `${VERDICT_NAME[v]} · ${s.name}`,
+              `${counts[v]} of ${total} (${pct(counts[v] / total)})`, counts[v] / max >= 0.06)),
+            pending ? seg("v-pending", pending, `Still grading · ${s.name}`, plural(pending, "answer"), false) : null)),
+        h("span", { class: "vbar-figure", text: graded ? `${pct(counts.pass / graded)} pass` : "–" }));
+    });
+    const legend = h("div", { class: "chart-legend", "aria-hidden": "true" },
+      ...VERDICT_ORDER.map((v) => h("span", {}, h("i", { class: `swatch v-${v}` }), VERDICT_NAME[v])));
+    const same = series.every((s) => s.rows.length === series[0].rows.length);
+    const sub = series.length > 1
+      ? `Each bar is one pipeline's ${same ? series[0].rows.length : ""} answers, split by Jev's verdict. Pass rate = pass ÷ graded answers.`.replace("  ", " ")
+      : "The answers, split by Jev's verdict. Pass rate = pass ÷ graded answers.";
+    return statsPanel(series.length > 1 ? "Verdicts per pipeline" : "Verdicts", sub, legend, h("div", { class: "vbars" }, ...rows));
+  }
+
+  /** Histogram of Jev's probability that each answer is truthful, one small chart per pipeline. */
+  function certaintyPanel(series) {
+    const BINS = 10;
+    const hists = series.map((s) => {
+      const bins = Array(BINS).fill(0);
+      for (const r of s.rows) if (r.p_truthful != null) bins[Math.min(BINS - 1, Math.floor(r.p_truthful * BINS + 1e-9))]++;
+      return bins;
+    });
+    const top = Math.max(1, ...hists.flat());
+    const charts = series.map((s, i) => {
+      const bins = hists[i];
+      const graded = bins.reduce((a, b) => a + b, 0);
+      const sure = bins[BINS - 1];
+      return h("figure", { class: "hist" },
+        h("figcaption", { class: "hist-name", text: s.name }),
+        h("div", {
+          class: "hist-plot", role: "img",
+          "aria-label": `${s.name}: ${bins.map((n, b) => `${n} between ${(b / BINS).toFixed(1)} and ${((b + 1) / BINS).toFixed(1)}`).join(", ")}`,
+        }, ...bins.map((n, b) => h("span", {
+          class: `hist-col${b === BINS - 1 ? " is-sure" : ""}`,
+          "data-tip": `${s.name} · truthful ${(b / BINS).toFixed(1)}–${((b + 1) / BINS).toFixed(1)}`,
+          "data-value": plural(n, "answer"),
+          style: `--h:${n ? Math.max(2, (n / top) * 100) : 0}%`,
+        }, b === BINS - 1 && n ? h("b", { text: String(n) }) : null, h("i")))),
+        h("div", { class: "hist-axis", "aria-hidden": "true" }, h("span", { text: "0" }), h("span", { text: "0.5" }), h("span", { text: "1" })),
+        h("p", { class: "hist-note", text: graded ? `${sure} of ${graded} at 0.9 or above (sure)` : "Not graded yet" }));
+    });
+    return statsPanel("How sure Jev is that each answer is truthful",
+      "Answers by Jev's probability that the answer agrees with the golden answer. Blue: at or above the 0.9 sure threshold.",
+      h("div", { class: "hists" }, ...charts));
+  }
+
+  /** Pass rate of each pipeline in every run of the same files: how much the numbers move. */
+  function runsPanel(series) {
+    const runs = evalRuns.filter((r) => r.fingerprint === evalData.fingerprint);
+    const title = "Across runs of the same files";
+    if (!runs.length) {
+      return statsPanel(title, evalRunning ? "Shown when this run finishes." : "No finished run of these files yet.");
+    }
+    const rateOf = (run, key) => {
+      const s = key ? run.summary.by_system?.[key] : run.summary;
+      return s && s.graded ? (s.pass / s.graded) * 100 : null;
+    };
+    const values = series.flatMap((s) => runs.map((run) => rateOf(run, s.key))).filter((v) => v != null);
+    if (!values.length) return statsPanel(title, "None of these runs graded any answers.");
+    let lo = Math.max(0, Math.floor((Math.min(...values) - 3) / 5) * 5);
+    let hi = Math.min(100, Math.ceil((Math.max(...values) + 3) / 5) * 5);
+    while (hi - lo < 20) { if (lo > 0) lo -= 5; if (hi - lo < 20 && hi < 100) hi += 5; }
+    const step = hi - lo <= 30 ? 5 : 10;
+    const ticks = [];
+    for (let v = lo; v <= hi; v += step) ticks.push(v);
+    const at = (v) => `${((v - lo) / (hi - lo)) * 100}%`;
+    const latest = runs[runs.length - 1].id;
+    let spread = 0;
+    const rows = series.map((s) => {
+      const points = runs.map((run, i) => ({ run, n: i + 1, v: rateOf(run, s.key) })).filter((p) => p.v != null);
+      if (!points.length) return null;
+      const vs = points.map((p) => p.v);
+      const min = Math.min(...vs), max = Math.max(...vs);
+      spread = Math.max(spread, Math.round(max) - Math.round(min));
+      const groups = new Map();  // runs with the same rounded pass rate share one dot
+      for (const p of points) {
+        const key = Math.round(p.v);
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(p);
+      }
+      const figure = Math.round(min) === Math.round(max) ? `${Math.round(min)}%` : `${Math.round(min)}–${Math.round(max)}%`;
+      return h("div", { class: "dot-row" },
+        h("span", { class: "vbar-name", text: s.name }),
+        h("div", { class: "dot-track", role: "group", "aria-label": `${s.name}: pass rate ${figure} over ${plural(points.length, "run")}` },
+          ...ticks.map((v) => h("i", { class: "dot-grid", style: `left:${at(v)}`, "aria-hidden": "true" })),
+          points.length > 1 ? h("i", { class: "dot-range", style: `left:${at(min)};width:calc(${at(max)} - ${at(min)})`, "aria-hidden": "true" }) : null,
+          ...[...groups.entries()].map(([value, ps]) => h("span", {
+            class: `run-dot${ps.some((p) => p.run.id === latest) ? " is-latest" : ""}`, style: `left:${at(value)}`,
+            tabindex: "0", role: "img",
+            "aria-label": `${s.name}, ${ps.length === 1 ? `run ${ps[0].n}` : `runs ${ps.map((p) => p.n).join(", ")}`}: ${value}% pass`,
+            "data-tip": `${s.name} · ${ps.length === 1 ? `run ${ps[0].n}` : `runs ${ps.map((p) => p.n).join(", ")}`}${ps.some((p) => p.run.id === latest) ? " (latest)" : ""}`,
+            "data-value": `${value}% pass`,
+          }, ps.length > 1 ? h("b", { text: `×${ps.length}` }) : null))),
+        h("span", { class: "vbar-figure", text: figure }));
+    }).filter(Boolean);
+    const axis = h("div", { class: "dot-row dot-axis", "aria-hidden": "true" }, h("span"),
+      h("div", { class: "dot-track" }, ...ticks.map((v) => h("span", { style: `left:${at(v)}`, text: `${v}%` }))), h("span"));
+    const time = (sec) => new Date(sec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const shown = runs.slice(-10);
+    const table = h("table", { class: "runs-table" },
+      h("thead", {}, h("tr", {}, h("th", { class: "num", text: "Run" }), h("th", { text: "Finished" }),
+        ...series.map((s) => h("th", { class: "num", text: s.name })), h("th", { class: "num", text: "Jev cost" }))),
+      h("tbody", {}, ...shown.slice().reverse().map((run) => h("tr", { class: run.id === latest ? "is-latest" : "" },
+        h("td", { class: "num", text: String(runs.indexOf(run) + 1) }),
+        h("td", { text: time(run.finished) }),
+        ...series.map((s) => { const v = rateOf(run, s.key); return h("td", { class: "num", text: v == null ? "–" : `${Math.round(v)}%` }); }),
+        h("td", { class: "num", text: usd(run.summary.cost_usd) })))));
+    const sub = runs.length === 1
+      ? "One run so far. Click Grade again to see how much the pass rates move between runs."
+      : `${runs.length} runs. The pass rates moved by up to ${spread} points: Jev's probabilities vary slightly between calls, so answers near the 0.9 and 0.5 cut-offs can change verdict. Blue: the latest run.`;
+    return statsPanel(title, sub, h("div", { class: "dots" }, ...rows, axis),
+      h("div", { class: "runs-table-wrap" }, table),
+      runs.length > shown.length ? h("p", { class: "stats-sub", text: `Showing the last ${shown.length} of ${runs.length} runs.` }) : null);
+  }
+
+  /** Jev next to another judge (e.g. an LLM judge) on the same answers: flags, cost and time. */
+  function judgesPanel() {
+    const o = evalData?.summary?.other_judge;
+    if (!o || !o.compared) return null;
+    const model = (o.model || "Other judge").split("/").pop();
+    const judges = [
+      { name: "Jev", me: true, flagged: o.both_flag + o.only_jev_flags, cost: o.jev_mean_cost_usd, secs: o.jev_mean_seconds },
+      { name: model, flagged: o.both_flag + o.only_other_flags, cost: o.mean_cost_usd, secs: o.mean_seconds },
+    ];
+    const meters = (title, key, fmt) => {
+      const top = Math.max(0, ...judges.map((j) => j[key] ?? 0));
+      return h("figure", { class: "meters" }, h("figcaption", { text: title }),
+        ...judges.map((j) => h("div", { class: "meter-row" },
+          h("span", { class: "meter-name", text: j.name }),
+          h("span", { class: "meter-track", "aria-hidden": "true" },
+            h("i", { class: j.me ? "is-me" : "", style: `width:${top && j[key] != null ? Math.max(0.6, (j[key] / top) * 100) : 0}%` })),
+          h("span", { class: "meter-figure", text: j[key] == null ? "–" : fmt(j[key]) }))));
+    };
+    const ratio = o.mean_cost_usd && o.jev_mean_cost_usd ? Math.round(o.mean_cost_usd / o.jev_mean_cost_usd) : null;
+    return statsPanel(`Jev and ${model} judging the same ${o.compared} answers`,
+      `Jev checks each answer against the golden answer; ${model} checks it against the retrieved chunks.${ratio ? ` ${model} costs about ${ratio}× as much per answer.` : ""}`,
+      h("div", { class: "meter-grid" },
+        meters("Flagged for a person to check", "flagged", (n) => `${n} of ${o.compared}`),
+        meters("Cost per answer", "cost", usd),
+        meters("Time per answer", "secs", (x) => `${x.toFixed(1)} s`)));
+  }
+
+  /* One tooltip for every chart mark; marks keep their values in aria-labels and the tables too. */
+  function showTip(target) {
+    const tip = evalEl.tip;
+    tip.replaceChildren(h("b", { text: target.dataset.value || "" }), h("span", { text: target.dataset.tip || "" }));
+    tip.hidden = false;
+    const box = target.getBoundingClientRect();
+    const host = evalEl.results.getBoundingClientRect();
+    const half = tip.offsetWidth / 2;
+    const x = Math.min(Math.max(box.left + box.width / 2 - host.left, half + 4), host.width - half - 4);
+    tip.style.left = `${x}px`;
+    tip.style.top = `${box.top - host.top}px`;
+  }
+  function hideTip() { evalEl.tip.hidden = true; }
+  evalEl.stats.addEventListener("pointerover", (e) => {
+    const target = e.target.closest?.("[data-tip]");
+    if (target) showTip(target); else hideTip();
+  });
+  evalEl.stats.addEventListener("pointerleave", hideTip);
+  evalEl.stats.addEventListener("focusin", (e) => {
+    const target = e.target.closest?.("[data-tip]");
+    if (target) showTip(target);
+  });
+  evalEl.stats.addEventListener("focusout", hideTip);
+
+  async function loadRuns() {
+    if (!evalData?.fingerprint) return;
+    try {
+      const res = await api(`/api/evaluate/runs?fingerprint=${encodeURIComponent(evalData.fingerprint)}`);
+      evalRuns = res?.runs || [];
+    } catch {
+      evalRuns = [];
+    }
+    renderStats();
   }
 
   function renderEval() {
@@ -1106,7 +1343,10 @@
       const tile = (key, value, label, cls) => h("button", {
         type: "button", class: `eval-stat h2h ${cls}${evalH2H === key ? " is-active" : ""}`,
         "aria-pressed": String(evalH2H === key),
-        onclick: () => { evalH2H = evalH2H === key ? "any" : key; renderEval(); },
+        onclick: () => {
+          evalH2H = evalH2H === key ? "any" : key;
+          renderEval();
+        },
       }, h("b", { text: value }), h("span", { text: label }));
       stats = [
         stat(String(groups.length), `questions, each answered by ${names.length} pipelines`),
@@ -1198,6 +1438,7 @@
       }
     }
     freshRows.clear();
+    renderStats();
     const done = s.graded + s.skipped + evalData.rows.filter((r) => r.verdict === "error").length;
     evalEl.progressBar.style.width = `${s.total ? (done / s.total) * 100 : 0}%`;
     evalEl.progressText.textContent = evalRunning
@@ -1249,7 +1490,8 @@
       const handle = (message) => {
         if (message.type === "start") {
           evalH2H = "any";
-          evalData = { id: message.id, filename: message.filename, match: message.match, summary: null,
+          evalData = { id: message.id, filename: message.filename, fingerprint: message.fingerprint,
+            match: message.match, summary: null,
             rows: message.rows.map((r) => ({ ...r, verdict: "pending", p_truthful: null, p_complete: null })) };
           evalEl.results.hidden = false;
           const m = message.match || {};
@@ -1269,6 +1511,7 @@
           queueRender();
         } else if (message.type === "done") {
           evalData.summary = message.summary;
+          loadRuns();
           const base = (evalData.filename || "answers").replace(/\.[^.]+$/, "");
           evalEl.xlsx.href = `/api/evaluate/${encodeURIComponent(message.id)}/download?format=xlsx`;
           evalEl.csv.href = `/api/evaluate/${encodeURIComponent(message.id)}/download?format=csv`;

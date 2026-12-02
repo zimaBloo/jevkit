@@ -349,7 +349,8 @@ def create_app(settings: Settings | None = None, *, allow_local_paths: bool = Fa
         return verdict.model_dump(mode="json")
 
     # -- grading generated answers against golden answers --------------------------------
-    from collections import OrderedDict
+    import hashlib
+    from collections import OrderedDict, deque
     from uuid import uuid4
 
     from ..grade import (
@@ -365,7 +366,18 @@ def create_app(settings: Settings | None = None, *, allow_local_paths: bool = Fa
     )
 
     grades: OrderedDict[str, GradeTable] = OrderedDict()
+    # A short summary of every finished grading run, kept longer than the full tables, so
+    # repeated runs of the same files can be compared (how much the numbers move between runs).
+    run_log: deque[dict[str, Any]] = deque(maxlen=50)
     max_grade_bytes = 20 * 2**20
+
+    def _fingerprint(*parts: bytes) -> str:
+        """Same files in, same fingerprint out: groups the runs that graded the same answers."""
+        digest = hashlib.sha256()
+        for part in parts:
+            digest.update(len(part).to_bytes(8, "big"))
+            digest.update(part)
+        return digest.hexdigest()[:16]
 
     def _row_view(table: GradeTable, index: int) -> dict[str, Any]:
         m = table.mapping
@@ -406,12 +418,15 @@ def create_app(settings: Settings | None = None, *, allow_local_paths: bool = Fa
             table = await asyncio.to_thread(merge_tables, g_data, golden.filename or "golden.csv",
                                             o_data, outputs.filename or "outputs.csv")
             name = outputs.filename or "outputs"
+            fingerprint = _fingerprint(g_data, o_data)
         elif file is not None:
             overrides = {"question": question_col or None, "golden": golden_col or None,
                          "generated": generated_col or None}
-            table = await asyncio.to_thread(read_table, await _read_upload(file),
-                                            file.filename or "upload.csv", overrides)
+            data = await _read_upload(file)
+            table = await asyncio.to_thread(read_table, data, file.filename or "upload.csv",
+                                            overrides)
             name = file.filename or "answers"
+            fingerprint = _fingerprint(data, json.dumps(overrides, sort_keys=True).encode())
         else:
             raise DocumentError("Send one spreadsheet with golden and generated answers, or a "
                                 "golden dataset and the pipeline's outputs.")
@@ -421,31 +436,38 @@ def create_app(settings: Settings | None = None, *, allow_local_paths: bool = Fa
             attach_judge_verdicts(table, verdicts)
         gid = uuid4().hex[:12]
 
-        def remember() -> None:
+        def remember() -> dict[str, Any]:
             grades[gid] = table
             while len(grades) > 8:
                 grades.popitem(last=False)
+            summary = table.summary()
+            run_log.append({"id": gid, "fingerprint": fingerprint, "filename": name,
+                            "finished": time.time(),
+                            "summary": {k: v for k, v in summary.items() if k != "match"}})
+            return summary
 
         if not stream:
             await grade_table(table, app.state.client)
-            remember()
+            summary = remember()
             by_row = {r.row: r for r in table.results}
-            return {"id": gid, "filename": name, "mapping": table.mapping,
-                    "summary": table.summary(),
+            return {"id": gid, "filename": name, "fingerprint": fingerprint,
+                    "mapping": table.mapping, "summary": summary,
                     "rows": [{**_row_view(table, i), **by_row[i].model_dump(exclude={"row"})}
                              for i in range(len(table.rows))]}
 
         queue: asyncio.Queue[GradeResult | None] = asyncio.Queue()
+        finished: dict[str, Any] = {}
 
         async def work() -> None:
             try:
                 await grade_table(table, app.state.client, on_result=queue.put_nowait)
-                remember()
+                finished["summary"] = remember()
             finally:
                 queue.put_nowait(None)
 
         async def lines() -> Any:
             yield json.dumps({"type": "start", "id": gid, "filename": name,
+                              "fingerprint": fingerprint,
                               "total": len(table.rows), "mapping": table.mapping,
                               "match": table.match,
                               "rows": [_row_view(table, i) for i in range(len(table.rows))]},
@@ -460,11 +482,19 @@ def create_app(settings: Settings | None = None, *, allow_local_paths: bool = Fa
             except JevkitError as exc:
                 yield json.dumps({"type": "error", "message": exc.message}) + "\n"
                 return
-            yield json.dumps({"type": "done", "id": gid, "summary": table.summary()},
+            yield json.dumps({"type": "done", "id": gid, "fingerprint": fingerprint,
+                              "summary": finished.get("summary") or table.summary()},
                              ensure_ascii=False) + "\n"
 
         return StreamingResponse(lines(), media_type="application/x-ndjson",
                                  headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/evaluate/runs")
+    async def evaluate_runs(fingerprint: str | None = None) -> dict[str, Any]:
+        """Finished grading runs since the server started, oldest first (the last 50).
+        With ``fingerprint``, only the runs that graded the same files."""
+        runs = [r for r in run_log if fingerprint is None or r["fingerprint"] == fingerprint]
+        return {"runs": runs}
 
     @app.get("/api/evaluate/{gid}/download")
     async def evaluate_download(gid: str, format: str = "xlsx") -> Response:

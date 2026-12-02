@@ -239,3 +239,36 @@ async def test_summary_compares_jev_with_the_other_judge() -> None:
     cells = (o["both_accept"], o["both_flag"], o["only_jev_flags"], o["only_other_flags"])
     assert cells == (1, 1, 0, 0)
     assert o["mean_cost_usd"] == pytest.approx(0.0015) and o["model"] == "x/haiku"
+
+
+def test_run_history_groups_runs_of_the_same_files() -> None:
+    """Every finished grading run is listed; the fingerprint picks the runs of the same files."""
+    from fastapi.testclient import TestClient
+
+    from jevkit.server import create_app
+
+    app = create_app()
+    fake = jev()
+
+    async def aclose() -> None:
+        return None
+
+    fake.aclose = aclose  # type: ignore[attr-defined]
+    other_outputs = OUTPUTS.replace(b"WRONG 300 mm", b"Wrong 250 mm")
+    with TestClient(app) as http:
+        app.state.client = fake
+
+        def grade(outputs: bytes) -> dict:
+            files = {"golden": ("golden.csv", GOLDEN, "text/csv"),
+                     "outputs": ("outputs.csv", outputs, "text/csv")}
+            res = http.post("/api/evaluate", files=files)
+            assert res.status_code == 200, res.text
+            return res.json()
+
+        first, second, other = grade(OUTPUTS), grade(OUTPUTS), grade(other_outputs)
+        assert first["fingerprint"] == second["fingerprint"] != other["fingerprint"]
+        same = {"fingerprint": first["fingerprint"]}
+        runs = http.get("/api/evaluate/runs", params=same).json()["runs"]
+        assert [r["id"] for r in runs] == [first["id"], second["id"]]
+        assert runs[0]["summary"]["graded"] == 2 and "match" not in runs[0]["summary"]
+        assert len(http.get("/api/evaluate/runs").json()["runs"]) == 3
