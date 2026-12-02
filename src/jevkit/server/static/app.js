@@ -962,16 +962,14 @@
     goldenName: $("#golden-name"),
     outputsDrop: $("#outputs-drop"), outputsChoose: $("#outputs-choose"), outputsInput: $("#outputs-input"),
     outputsName: $("#outputs-name"),
-    judgeDrop: $("#judge-drop"), judgeChoose: $("#judge-choose"), judgeInput: $("#judge-input"),
-    judgeName: $("#judge-name"), judges: $("#eval-judges"),
     run: $("#eval-run"), choose: $("#eval-choose"), input: $("#eval-input"), hint: $("#eval-hint"),
     error: $("#eval-error"), progress: $("#eval-progress"), progressBar: $("#eval-progress-bar"),
     progressText: $("#eval-progress-text"),
     results: $("#eval-results"), summary: $("#eval-summary"), systems: $("#eval-systems"),
-    filter: $("#eval-filter"), stats: $("#eval-stats"), tip: $("#chart-tip"),
+    filter: $("#eval-filter"),
     rows: $("#eval-rows"), head: $("#eval-head"), xlsx: $("#eval-xlsx"), csv: $("#eval-csv"),
   };
-  const evalFiles = { golden: null, outputs: null, single: null, judge: null };
+  const evalFiles = { golden: null, outputs: null, single: null };
   let evalData = null;
   let evalFilter = "all";
   let evalRunning = false;
@@ -999,48 +997,6 @@
     if (passed.length === names.length) return "all";
     if (!passed.length) return "none";
     return passed.length === 1 ? `only:${passed[0]}` : "some";
-  }
-
-  function judgeLine(r) {
-    if (!r.judge_verdict) return null;
-    const model = (r.judge_model || "LLM judge").split("/").pop();
-    return h("div", { class: "judge-line", title: r.judge_note || "" },
-      h("span", { text: `${model}:` }),
-      h("span", { class: `judge-chip ${r.judge_verdict}`, text: r.judge_verdict }),
-      r.judge_reasons ? h("span", { text: r.judge_reasons }) : null);
-  }
-
-  function renderJudges() {
-    const o = evalData?.summary?.other_judge;
-    evalEl.judges.hidden = !o;
-    if (!o) return;
-    const model = (o.model || "Other judge").split("/").pop();
-    const cost = (x) => (x == null ? "–" : `$${x < 0.001 ? x.toFixed(6) : x.toFixed(4)}`);
-    const secs = (x) => (x == null ? "–" : `${x.toFixed(1)} s`);
-    const ratio = o.mean_cost_usd && o.jev_mean_cost_usd ? Math.round(o.mean_cost_usd / o.jev_mean_cost_usd) : null;
-    const header = ["Judge", "Checks the answer against", "Flagged", "Cost per answer", "Time per answer"];
-    evalEl.judges.replaceChildren(
-      h("h3", { text: `Jev and ${model} on the same ${o.compared} answers${o.pipeline ? ` (${prettySystem(o.pipeline)})` : ""}` }),
-      h("table", {},
-        h("thead", {}, h("tr", {}, ...header.map((t, i) => h("th", { class: i > 1 ? "num" : "", text: t })))),
-        h("tbody", {},
-          h("tr", {}, h("td", { text: "Jev" }), h("td", { text: "the golden answer" }),
-            h("td", { class: "num", text: `${o.both_flag + o.only_jev_flags} of ${o.compared}` }),
-            h("td", { class: "num", text: cost(o.jev_mean_cost_usd) }),
-            h("td", { class: "num", text: secs(o.jev_mean_seconds) })),
-          h("tr", {}, h("td", { text: model }), h("td", { text: "the retrieved chunks (no golden answer)" }),
-            h("td", { class: "num", text: `${o.both_flag + o.only_other_flags} of ${o.compared}` }),
-            h("td", { class: "num", text: cost(o.mean_cost_usd) }),
-            h("td", { class: "num", text: secs(o.mean_seconds) })))),
-      h("p", { class: "judge-note", text: `Both accept ${o.both_accept} · both flag ${o.both_flag} · only Jev flags ${o.only_jev_flags} (review, incomplete or fail) · only ${model} escalates ${o.only_other_flags}.${ratio ? ` ${model} costs about ${ratio}× as much per answer.` : ""}` }));
-  }
-
-  function resultLabel(cat, names) {
-    if (cat === "pending") return "grading…";
-    if (cat === "all") return names.length === 2 ? "Both pass" : "All pass";
-    if (cat === "none") return names.length === 2 ? "Neither passes" : "None passes";
-    if (cat.startsWith("only:")) return `Only ${prettySystem(cat.slice(5))} passes`;
-    return "Some pass";
   }
 
   function setMode(mode) {
@@ -1106,226 +1062,6 @@
       h("p", { class: "systems-note", text: notes.join(" ") }));
   }
 
-  /* ---------------- charts below the answers: the current run and earlier runs ---------------- */
-
-  const VERDICT_ORDER = ["pass", "review", "incomplete", "fail"];
-  const VERDICT_NAME = { pass: "Pass", review: "Review", incomplete: "Incomplete", fail: "Fail" };
-  let evalRuns = [];
-
-  const usd = (x) => (x == null ? "–" : x < 0.001 ? `$${x.toFixed(6)}` : money(x));
-  const statsPanel = (title, sub, ...body) => h("section", { class: "glass stats-panel" },
-    h("h3", { text: title }), sub ? h("p", { class: "stats-sub", text: sub }) : null, ...body);
-
-  /** One series per pipeline, or a single series when the file has one answer per question. */
-  function statsSeries() {
-    const names = systemNames();
-    if (names.length) {
-      return names.map((n) => ({ key: n, name: prettySystem(n), rows: evalData.rows.filter((r) => r.system === n) }));
-    }
-    return [{ key: "", name: "All answers", rows: evalData.rows }];
-  }
-
-  function renderStats() {
-    if (!evalData) return;
-    const series = statsSeries();
-    evalEl.stats.replaceChildren(...[verdictPanel(series), certaintyPanel(series), runsPanel(series), judgesPanel()]
-      .filter(Boolean));
-  }
-
-  /** Stacked bar per pipeline: its answers split by verdict, on one shared scale. */
-  function verdictPanel(series) {
-    const max = Math.max(1, ...series.map((s) => s.rows.length));
-    const rows = series.map((s) => {
-      const total = s.rows.length;
-      const counts = Object.fromEntries(VERDICT_ORDER.map((v) => [v, s.rows.filter((r) => r.verdict === v).length]));
-      const graded = s.rows.filter((r) => r.p_truthful != null).length;
-      const pending = s.rows.filter((r) => r.verdict === "pending").length;
-      const summary = `${s.name}: ${VERDICT_ORDER.map((v) => `${counts[v]} ${VERDICT_NAME[v].toLowerCase()}`).join(", ")}, of ${total} answers`;
-      const seg = (cls, n, tip, value, label) => h("span", {
-        class: `vbar-seg ${cls}`, style: `flex-grow:${n}`, tabindex: "0", role: "img",
-        "aria-label": `${tip}: ${value}`, "data-tip": tip, "data-value": value,
-      }, label ? h("b", { text: String(n) }) : null);
-      return h("div", { class: "vbar-row" },
-        h("span", { class: "vbar-name", text: s.name }),
-        h("div", { class: "vbar-track" },
-          h("div", { class: "vbar", role: "group", "aria-label": summary, style: `width:${(total / max) * 100}%` },
-            ...VERDICT_ORDER.filter((v) => counts[v]).map((v) => seg(`v-${v}`, counts[v], `${VERDICT_NAME[v]} · ${s.name}`,
-              `${counts[v]} of ${total} (${pct(counts[v] / total)})`, counts[v] / max >= 0.06)),
-            pending ? seg("v-pending", pending, `Still grading · ${s.name}`, plural(pending, "answer"), false) : null)),
-        h("span", { class: "vbar-figure", text: graded ? `${pct(counts.pass / graded)} pass` : "–" }));
-    });
-    const legend = h("div", { class: "chart-legend", "aria-hidden": "true" },
-      ...VERDICT_ORDER.map((v) => h("span", {}, h("i", { class: `swatch v-${v}` }), VERDICT_NAME[v])));
-    const same = series.every((s) => s.rows.length === series[0].rows.length);
-    const sub = series.length > 1
-      ? `Each bar is one pipeline's ${same ? series[0].rows.length : ""} answers, split by Jev's verdict. Pass rate = pass ÷ graded answers.`.replace("  ", " ")
-      : "The answers, split by Jev's verdict. Pass rate = pass ÷ graded answers.";
-    return statsPanel(series.length > 1 ? "Verdicts per pipeline" : "Verdicts", sub, legend, h("div", { class: "vbars" }, ...rows));
-  }
-
-  /** Histogram of Jev's probability that each answer is truthful, one small chart per pipeline. */
-  function certaintyPanel(series) {
-    const BINS = 10;
-    const hists = series.map((s) => {
-      const bins = Array(BINS).fill(0);
-      for (const r of s.rows) if (r.p_truthful != null) bins[Math.min(BINS - 1, Math.floor(r.p_truthful * BINS + 1e-9))]++;
-      return bins;
-    });
-    const top = Math.max(1, ...hists.flat());
-    const charts = series.map((s, i) => {
-      const bins = hists[i];
-      const graded = bins.reduce((a, b) => a + b, 0);
-      const sure = bins[BINS - 1];
-      return h("figure", { class: "hist" },
-        h("figcaption", { class: "hist-name", text: s.name }),
-        h("div", {
-          class: "hist-plot", role: "img",
-          "aria-label": `${s.name}: ${bins.map((n, b) => `${n} between ${(b / BINS).toFixed(1)} and ${((b + 1) / BINS).toFixed(1)}`).join(", ")}`,
-        }, ...bins.map((n, b) => h("span", {
-          class: `hist-col${b === BINS - 1 ? " is-sure" : ""}`,
-          "data-tip": `${s.name} · truthful ${(b / BINS).toFixed(1)}–${((b + 1) / BINS).toFixed(1)}`,
-          "data-value": plural(n, "answer"),
-          style: `--h:${n ? Math.max(2, (n / top) * 100) : 0}%`,
-        }, b === BINS - 1 && n ? h("b", { text: String(n) }) : null, h("i")))),
-        h("div", { class: "hist-axis", "aria-hidden": "true" }, h("span", { text: "0" }), h("span", { text: "0.5" }), h("span", { text: "1" })),
-        h("p", { class: "hist-note", text: graded ? `${sure} of ${graded} at 0.9 or above (sure)` : "Not graded yet" }));
-    });
-    return statsPanel("How sure Jev is that each answer is truthful",
-      "Answers by Jev's probability that the answer agrees with the golden answer. Blue: at or above the 0.9 sure threshold.",
-      h("div", { class: "hists" }, ...charts));
-  }
-
-  /** Pass rate of each pipeline in every run of the same files: how much the numbers move. */
-  function runsPanel(series) {
-    const runs = evalRuns.filter((r) => r.fingerprint === evalData.fingerprint);
-    const title = "Across runs of the same files";
-    if (!runs.length) {
-      return statsPanel(title, evalRunning ? "Shown when this run finishes." : "No finished run of these files yet.");
-    }
-    const rateOf = (run, key) => {
-      const s = key ? run.summary.by_system?.[key] : run.summary;
-      return s && s.graded ? (s.pass / s.graded) * 100 : null;
-    };
-    const values = series.flatMap((s) => runs.map((run) => rateOf(run, s.key))).filter((v) => v != null);
-    if (!values.length) return statsPanel(title, "None of these runs graded any answers.");
-    let lo = Math.max(0, Math.floor((Math.min(...values) - 3) / 5) * 5);
-    let hi = Math.min(100, Math.ceil((Math.max(...values) + 3) / 5) * 5);
-    while (hi - lo < 20) { if (lo > 0) lo -= 5; if (hi - lo < 20 && hi < 100) hi += 5; }
-    const step = hi - lo <= 30 ? 5 : 10;
-    const ticks = [];
-    for (let v = lo; v <= hi; v += step) ticks.push(v);
-    const at = (v) => `${((v - lo) / (hi - lo)) * 100}%`;
-    const latest = runs[runs.length - 1].id;
-    let spread = 0;
-    const rows = series.map((s) => {
-      const points = runs.map((run, i) => ({ run, n: i + 1, v: rateOf(run, s.key) })).filter((p) => p.v != null);
-      if (!points.length) return null;
-      const vs = points.map((p) => p.v);
-      const min = Math.min(...vs), max = Math.max(...vs);
-      spread = Math.max(spread, Math.round(max) - Math.round(min));
-      const groups = new Map();  // runs with the same rounded pass rate share one dot
-      for (const p of points) {
-        const key = Math.round(p.v);
-        if (!groups.has(key)) groups.set(key, []);
-        groups.get(key).push(p);
-      }
-      const figure = Math.round(min) === Math.round(max) ? `${Math.round(min)}%` : `${Math.round(min)}–${Math.round(max)}%`;
-      return h("div", { class: "dot-row" },
-        h("span", { class: "vbar-name", text: s.name }),
-        h("div", { class: "dot-track", role: "group", "aria-label": `${s.name}: pass rate ${figure} over ${plural(points.length, "run")}` },
-          ...ticks.map((v) => h("i", { class: "dot-grid", style: `left:${at(v)}`, "aria-hidden": "true" })),
-          points.length > 1 ? h("i", { class: "dot-range", style: `left:${at(min)};width:calc(${at(max)} - ${at(min)})`, "aria-hidden": "true" }) : null,
-          ...[...groups.entries()].map(([value, ps]) => h("span", {
-            class: `run-dot${ps.some((p) => p.run.id === latest) ? " is-latest" : ""}`, style: `left:${at(value)}`,
-            tabindex: "0", role: "img",
-            "aria-label": `${s.name}, ${ps.length === 1 ? `run ${ps[0].n}` : `runs ${ps.map((p) => p.n).join(", ")}`}: ${value}% pass`,
-            "data-tip": `${s.name} · ${ps.length === 1 ? `run ${ps[0].n}` : `runs ${ps.map((p) => p.n).join(", ")}`}${ps.some((p) => p.run.id === latest) ? " (latest)" : ""}`,
-            "data-value": `${value}% pass`,
-          }, ps.length > 1 ? h("b", { text: `×${ps.length}` }) : null))),
-        h("span", { class: "vbar-figure", text: figure }));
-    }).filter(Boolean);
-    const axis = h("div", { class: "dot-row dot-axis", "aria-hidden": "true" }, h("span"),
-      h("div", { class: "dot-track" }, ...ticks.map((v) => h("span", { style: `left:${at(v)}`, text: `${v}%` }))), h("span"));
-    const time = (sec) => new Date(sec * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const shown = runs.slice(-10);
-    const table = h("table", { class: "runs-table" },
-      h("thead", {}, h("tr", {}, h("th", { class: "num", text: "Run" }), h("th", { text: "Finished" }),
-        ...series.map((s) => h("th", { class: "num", text: s.name })), h("th", { class: "num", text: "Jev cost" }))),
-      h("tbody", {}, ...shown.slice().reverse().map((run) => h("tr", { class: run.id === latest ? "is-latest" : "" },
-        h("td", { class: "num", text: String(runs.indexOf(run) + 1) }),
-        h("td", { text: time(run.finished) }),
-        ...series.map((s) => { const v = rateOf(run, s.key); return h("td", { class: "num", text: v == null ? "–" : `${Math.round(v)}%` }); }),
-        h("td", { class: "num", text: usd(run.summary.cost_usd) })))));
-    const sub = runs.length === 1
-      ? "One run so far. Click Grade again to see how much the pass rates move between runs."
-      : `${runs.length} runs. The pass rates moved by up to ${spread} points: Jev's probabilities vary slightly between calls, so answers near the 0.9 and 0.5 cut-offs can change verdict. Blue: the latest run.`;
-    return statsPanel(title, sub, h("div", { class: "dots" }, ...rows, axis),
-      h("div", { class: "runs-table-wrap" }, table),
-      runs.length > shown.length ? h("p", { class: "stats-sub", text: `Showing the last ${shown.length} of ${runs.length} runs.` }) : null);
-  }
-
-  /** Jev next to another judge (e.g. an LLM judge) on the same answers: flags, cost and time. */
-  function judgesPanel() {
-    const o = evalData?.summary?.other_judge;
-    if (!o || !o.compared) return null;
-    const model = (o.model || "Other judge").split("/").pop();
-    const judges = [
-      { name: "Jev", me: true, flagged: o.both_flag + o.only_jev_flags, cost: o.jev_mean_cost_usd, secs: o.jev_mean_seconds },
-      { name: model, flagged: o.both_flag + o.only_other_flags, cost: o.mean_cost_usd, secs: o.mean_seconds },
-    ];
-    const meters = (title, key, fmt) => {
-      const top = Math.max(0, ...judges.map((j) => j[key] ?? 0));
-      return h("figure", { class: "meters" }, h("figcaption", { text: title }),
-        ...judges.map((j) => h("div", { class: "meter-row" },
-          h("span", { class: "meter-name", text: j.name }),
-          h("span", { class: "meter-track", "aria-hidden": "true" },
-            h("i", { class: j.me ? "is-me" : "", style: `width:${top && j[key] != null ? Math.max(0.6, (j[key] / top) * 100) : 0}%` })),
-          h("span", { class: "meter-figure", text: j[key] == null ? "–" : fmt(j[key]) }))));
-    };
-    const ratio = o.mean_cost_usd && o.jev_mean_cost_usd ? Math.round(o.mean_cost_usd / o.jev_mean_cost_usd) : null;
-    return statsPanel(`Jev and ${model} judging the same ${o.compared} answers`,
-      `Jev checks each answer against the golden answer; ${model} checks it against the retrieved chunks.${ratio ? ` ${model} costs about ${ratio}× as much per answer.` : ""}`,
-      h("div", { class: "meter-grid" },
-        meters("Flagged for a person to check", "flagged", (n) => `${n} of ${o.compared}`),
-        meters("Cost per answer", "cost", usd),
-        meters("Time per answer", "secs", (x) => `${x.toFixed(1)} s`)));
-  }
-
-  /* One tooltip for every chart mark; marks keep their values in aria-labels and the tables too. */
-  function showTip(target) {
-    const tip = evalEl.tip;
-    tip.replaceChildren(h("b", { text: target.dataset.value || "" }), h("span", { text: target.dataset.tip || "" }));
-    tip.hidden = false;
-    const box = target.getBoundingClientRect();
-    const host = evalEl.results.getBoundingClientRect();
-    const half = tip.offsetWidth / 2;
-    const x = Math.min(Math.max(box.left + box.width / 2 - host.left, half + 4), host.width - half - 4);
-    tip.style.left = `${x}px`;
-    tip.style.top = `${box.top - host.top}px`;
-  }
-  function hideTip() { evalEl.tip.hidden = true; }
-  evalEl.stats.addEventListener("pointerover", (e) => {
-    const target = e.target.closest?.("[data-tip]");
-    if (target) showTip(target); else hideTip();
-  });
-  evalEl.stats.addEventListener("pointerleave", hideTip);
-  evalEl.stats.addEventListener("focusin", (e) => {
-    const target = e.target.closest?.("[data-tip]");
-    if (target) showTip(target);
-  });
-  evalEl.stats.addEventListener("focusout", hideTip);
-
-  async function loadRuns() {
-    if (!evalData?.fingerprint) return;
-    try {
-      const res = await api(`/api/evaluate/runs?fingerprint=${encodeURIComponent(evalData.fingerprint)}`);
-      evalRuns = res?.runs || [];
-    } catch {
-      evalRuns = [];
-    }
-    renderStats();
-  }
-
   function renderEval() {
     evalRenderQueued = false;
     if (!evalData) return;
@@ -1372,7 +1108,6 @@
     if (final) stats.push(stat(money(final.cost_usd || 0), `Jev's cost for ${plural(final.graded, "answer")}`));
     evalEl.summary.replaceChildren(...stats);
     renderSystems();
-    renderJudges();
 
     const bar = (p) => p == null
       ? h("span", { class: "muted", text: "–" })
@@ -1380,65 +1115,43 @@
     const chip = (verdict) => h("span", { class: `verdict-chip ${verdict}`, text: verdict === "pending" ? "grading…" : verdict });
     const answerText = (r) => (r.generated || "No answer for this question").replace(/\*\*|__/g, "");
 
-    if (multi) {
-      evalEl.head.replaceChildren(h("tr", {},
-        h("th", { class: "num", text: "#" }), h("th", { text: "Question and golden answer" }),
-        ...names.map((n) => h("th", { text: prettySystem(n) })), h("th", { text: "Result" })));
-      const groups = questionGroups().filter((g) => {
-        const cat = headToHead(g, names);
-        if (evalH2H !== "any" && cat !== evalH2H) return false;
-        return evalFilter === "all" || names.some((n) => g.by[n]?.verdict === evalFilter);
+    // One row per answer, with Jev's scales on the right. With several pipelines, the answers
+    // to one question sit together (question and golden answer shown once), each tagged with
+    // its pipeline, in the same pipeline order every time.
+    evalEl.head.replaceChildren(h("tr", {}, ...["#", "Question", "Golden answer", "Pipeline answer and sources", "Truthful", "Complete", "Verdict"]
+      .map((t, i) => h("th", { class: i === 0 || i === 5 ? "num" : "", text: t }))));
+    const groups = multi
+      ? questionGroups().map((g) => ({ ...g, list: names.map((n) => g.by[n]).filter(Boolean) }))
+      : evalData.rows.map((r) => ({ question: r.question, golden: r.golden, list: [r] }));
+    const trs = [];
+    groups.forEach((g, index) => {
+      if (multi && evalH2H !== "any" && headToHead(g, names) !== evalH2H) return;
+      const list = g.list.filter((r) => evalFilter === "all" || r.verdict === evalFilter);
+      list.forEach((r, i) => {
+        const span = { rowspan: String(list.length) };
+        trs.push(h("tr", {
+          class: [freshRows.has(r.row) ? "is-new" : "", multi && i > 0 ? "same-question" : ""].filter(Boolean).join(" "),
+          title: r.reason || "",
+          onclick: (e) => e.currentTarget.classList.toggle("open"),
+        },
+          i === 0 ? h("td", { class: "num", ...span, text: String(multi ? index + 1 : r.row) }) : null,
+          i === 0 ? h("td", { class: "text", ...span }, h("div", { class: "clamp", text: g.question })) : null,
+          i === 0 ? h("td", { class: "text", ...span }, h("div", { class: "clamp", text: g.golden })) : null,
+          h("td", { class: "text" },
+            multi ? h("span", { class: "system-tag answer-tag", text: prettySystem(r.system) }) : null,
+            h("div", { class: "clamp", text: answerText(r) }),
+            r.outcome && r.outcome !== "answer" ? h("span", { class: "outcome-tag", text: `pipeline: ${r.outcome.replace(/_/g, " ")}` }) : null,
+            r.sources ? h("div", { class: "eval-sources clamp", text: `Sources: ${r.sources}` }) : null),
+          h("td", {}, bar(r.p_truthful)),
+          h("td", { class: "num", text: r.p_complete == null ? "–" : pct(r.p_complete) }),
+          h("td", {}, chip(r.verdict))));
       });
-      evalEl.rows.replaceChildren(...groups.map((g, index) => {
-        const cat = headToHead(g, names);
-        const fresh = names.some((n) => g.by[n] && freshRows.has(g.by[n].row));
-        return h("tr", { class: fresh ? "is-new" : "", onclick: (e) => e.currentTarget.classList.toggle("open") },
-          h("td", { class: "num", text: String(index + 1) }),
-          h("td", { class: "text" }, h("div", { class: "clamp q-text", text: g.question }),
-            h("div", { class: "clamp golden-text", text: `Golden: ${g.golden}` })),
-          ...names.map((n) => {
-            const r = g.by[n];
-            if (!r) return h("td", { class: "muted", text: "–" });
-            return h("td", { class: "text pipe-cell", title: r.reason || "" },
-              h("div", { class: "pipe-head" }, chip(r.verdict),
-                r.p_truthful == null ? null : h("span", { class: "pipe-scores", text: `truthful ${pct(r.p_truthful)} · complete ${pct(r.p_complete ?? 0)}` })),
-              h("div", { class: "clamp", text: answerText(r) }),
-              r.outcome && r.outcome !== "answer" ? h("span", { class: "outcome-tag", text: `pipeline: ${r.outcome.replace(/_/g, " ")}` }) : null,
-              r.sources ? h("div", { class: "eval-sources clamp", text: `Sources: ${r.sources}` }) : null,
-              judgeLine(r));
-          }),
-          h("td", {}, h("span", { class: `result-tag ${cat.startsWith("only:") ? "only" : cat}`, text: resultLabel(cat, names) })));
-      }));
-      if (!groups.length) {
-        evalEl.rows.replaceChildren(h("tr", {}, h("td", { colspan: String(names.length + 3), class: "muted", text: "No questions match this filter." })));
-      }
-    } else {
-      evalEl.head.replaceChildren(h("tr", {}, ...["#", "Question", "Golden answer", "Pipeline answer and sources", "Truthful", "Complete", "Verdict"]
-        .map((t, i) => h("th", { class: i === 0 || i === 5 ? "num" : "", text: t }))));
-      const rows = evalData.rows.filter((r) => evalFilter === "all" || r.verdict === evalFilter);
-      evalEl.rows.replaceChildren(...rows.map((r) => h("tr", {
-        class: freshRows.has(r.row) ? "is-new" : "",
-        title: r.reason || "",
-        onclick: (e) => e.currentTarget.classList.toggle("open"),
-      },
-        h("td", { class: "num", text: String(r.row) }),
-        h("td", { class: "text" }, h("div", { class: "clamp", text: r.question }),
-          r.outcome ? h("span", { class: "outcome-tag", text: `pipeline: ${r.outcome.replace(/_/g, " ")}` }) : null),
-        h("td", { class: "text" }, h("div", { class: "clamp", text: r.golden })),
-        h("td", { class: "text" },
-          h("div", { class: "clamp", text: answerText(r) }),
-          r.sources ? h("div", { class: "eval-sources clamp", text: `Sources: ${r.sources}` }) : null,
-          judgeLine(r)),
-        h("td", {}, bar(r.p_truthful)),
-        h("td", { class: "num", text: r.p_complete == null ? "–" : pct(r.p_complete) }),
-        h("td", {}, chip(r.verdict)),
-      )));
-      if (!rows.length) {
-        evalEl.rows.replaceChildren(h("tr", {}, h("td", { colspan: "7", class: "muted", text: "No rows with this verdict." })));
-      }
+    });
+    evalEl.rows.replaceChildren(...trs);
+    if (!trs.length) {
+      evalEl.rows.replaceChildren(h("tr", {}, h("td", { colspan: "7", class: "muted", text: "No answers match this filter." })));
     }
     freshRows.clear();
-    renderStats();
     const done = s.graded + s.skipped + evalData.rows.filter((r) => r.verdict === "error").length;
     evalEl.progressBar.style.width = `${s.total ? (done / s.total) * 100 : 0}%`;
     evalEl.progressText.textContent = evalRunning
@@ -1456,8 +1169,6 @@
     const name = (file, fallback) => (file ? `${file.name} · ${Math.max(1, Math.round(file.size / 1024))} KB` : fallback);
     evalEl.goldenName.textContent = name(evalFiles.golden, "Columns question and answer · .xlsx or .csv");
     evalEl.outputsName.textContent = name(evalFiles.outputs, "The RAG pipeline's report with its answers (question, answer, sources) · grading starts when dropped");
-    evalEl.judgeName.textContent = name(evalFiles.judge, "e.g. an LLM judge run (.jsonl) · shown next to Jev's grades");
-    evalEl.judgeDrop.classList.toggle("is-loaded", !!evalFiles.judge);
     evalEl.goldenDrop.classList.toggle("is-loaded", !!evalFiles.golden);
     evalEl.outputsDrop.classList.toggle("is-loaded", !!evalFiles.outputs);
     evalEl.run.disabled = evalRunning || !(evalFiles.golden && evalFiles.outputs);
@@ -1511,7 +1222,6 @@
           queueRender();
         } else if (message.type === "done") {
           evalData.summary = message.summary;
-          loadRuns();
           const base = (evalData.filename || "answers").replace(/\.[^.]+$/, "");
           evalEl.xlsx.href = `/api/evaluate/${encodeURIComponent(message.id)}/download?format=xlsx`;
           evalEl.csv.href = `/api/evaluate/${encodeURIComponent(message.id)}/download?format=csv`;
@@ -1551,7 +1261,6 @@
     const form = new FormData();
     form.append("golden", evalFiles.golden, evalFiles.golden.name);
     form.append("outputs", evalFiles.outputs, evalFiles.outputs.name);
-    if (evalFiles.judge) form.append("judge", evalFiles.judge, evalFiles.judge.name);
     runGrading(form, evalFiles.outputs.name);
   }
 
@@ -1607,12 +1316,6 @@
     if (evalFiles.golden) gradePair();
     else showError(evalEl.error, "Load the golden dataset too; grading starts as soon as both are in.");
   });
-  wireSlot(evalEl.judgeDrop, evalEl.judgeChoose, evalEl.judgeInput, (file) => {
-    evalFiles.judge = file;
-    showError(evalEl.error, "");
-    updateSlots();
-    if (evalFiles.golden && evalFiles.outputs) gradePair();
-  }, /\.(jsonl|json)$/i);
   evalEl.run.addEventListener("click", gradePair);
   evalEl.choose.addEventListener("click", () => evalEl.input.click());
   evalEl.input.addEventListener("change", () => {

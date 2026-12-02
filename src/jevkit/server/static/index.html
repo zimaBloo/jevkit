@@ -200,14 +200,6 @@
             <button class="btn btn-glass" type="button" id="outputs-choose">Choose file</button>
             <input type="file" id="outputs-input" accept=".xlsx,.csv" hidden>
           </div>
-          <div class="dropzone eval-slot eval-slot-optional" id="judge-drop" tabindex="0" role="button"
-               aria-label="Optional: another judge's verdicts, drop a JSON lines file or press Enter to choose one">
-            <span class="slot-step" aria-hidden="true">3</span>
-            <p class="dropzone-title">Other judge's verdicts <span class="optional">optional</span></p>
-            <p class="dropzone-sub" id="judge-name">e.g. an LLM judge run (.jsonl) · shown next to Jev's grades</p>
-            <button class="btn btn-glass" type="button" id="judge-choose">Choose file</button>
-            <input type="file" id="judge-input" accept=".jsonl,.json" hidden>
-          </div>
         </div>
         <div class="eval-run">
           <button class="btn btn-primary" type="button" id="eval-run" disabled>Grade with Jev</button>
@@ -224,7 +216,6 @@
       <div class="eval-results" id="eval-results" hidden>
         <div class="eval-summary" id="eval-summary"></div>
         <div class="glass eval-systems" id="eval-systems" hidden></div>
-        <div class="glass eval-systems" id="eval-judges" hidden></div>
         <div class="eval-toolbar">
           <div class="segmented eval-filter" id="eval-filter" role="radiogroup" aria-label="Show rows">
             <span class="segmented-thumb" aria-hidden="true"></span>
@@ -235,7 +226,6 @@
             <button type="button" role="radio" aria-checked="false" data-filter="pass" class="segment" tabindex="-1">Pass</button>
           </div>
           <div class="eval-downloads">
-            <a class="btn btn-quiet" href="#eval-stats">Jump to charts</a>
             <a class="btn btn-glass" id="eval-xlsx" href="#" download>Download Excel</a>
             <a class="btn btn-glass" id="eval-csv" href="#" download>CSV</a>
           </div>
@@ -247,8 +237,6 @@
             <tbody id="eval-rows"></tbody>
           </table>
         </div>
-        <div class="eval-stats" id="eval-stats"></div>
-        <div class="chart-tip" id="chart-tip" role="presentation" hidden></div>
       </div>
     </section>
   </div>

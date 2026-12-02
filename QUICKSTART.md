@@ -30,8 +30,7 @@ Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 5. **Demo:** click **Grade answers**, then drop
    - slot 1: the golden dataset (`golden_dataset_granlund.csv`),
-   - slot 2: the RAG pipeline's report (`elfmo-rag-report-grandlund.csv`),
-   - slot 3, optional: the LLM judge's verdicts (`adaptive_rag.verdicts.jsonl`).
+   - slot 2: the RAG pipeline's report (`elfmo-rag-report-grandlund.csv`).
 
    Grading starts by itself and takes a few seconds. The data files are shared separately;
    they are not in git.
@@ -40,5 +39,5 @@ Same from the terminal:
 
 ```bash
 .venv/bin/jevkit grade elfmo-rag-report-grandlund.csv --golden golden_dataset_granlund.csv \
-    --judge adaptive_rag.verdicts.jsonl --out graded.xlsx
+    --out graded.xlsx
 ```
