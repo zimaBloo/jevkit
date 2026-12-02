@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Jev</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2363b3ff'/%3E%3Cstop offset='1' stop-color='%230a5fd8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='14' fill='url(%23g)'/%3E%3Cpath d='M10 16.5l4 4 8-9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-yesno" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5.4"/></symbol>
+      <symbol id="i-choice" viewBox="0 0 24 24"><circle cx="5.5" cy="7" r="1.3"/><circle cx="5.5" cy="12" r="1.3"/><circle cx="5.5" cy="17" r="1.3"/><path d="M9.5 7h9.5M9.5 12h9.5M9.5 17h9.5"/></symbol>
+      <symbol id="i-scale" viewBox="0 0 24 24"><path d="M4 12h16"/><circle cx="14.5" cy="12" r="2.6"/><path d="M4 7.5v0M8 7.5v0M12 7.5v0M16 7.5v0M20 7.5v0" stroke-width="2.4"/></symbol>
+      <symbol id="i-locate" viewBox="0 0 24 24"><path d="M4 8.5V6a2 2 0 0 1 2-2h2.5M15.5 4H18a2 2 0 0 1 2 2v2.5M20 15.5V18a2 2 0 0 1-2 2h-2.5M8.5 20H6a2 2 0 0 1-2-2v-2.5"/><circle cx="12" cy="12" r="2.4"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3.5 7.5a2 2 0 0 1 2-2h3.8l2 2h7.2a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h6.5L18 8v11a1.5 1.5 0 0 1-1.5 1.5h-9A1.5 1.5 0 0 1 6 19V5a1.5 1.5 0 0 1 1-1.5z"/><path d="M13 3.8V8.5h4.7M9 13h6M9 16.5h4"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M4 17l4.6-4.4 3.4 3.1 3-2.7 5 4.3"/></symbol>
+      <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M5 10h14M5 14h14M5 18h9"/></symbol>
+      <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4.5M8 8.3l4-3.8 4 3.8"/><path d="M5 13.5V18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4.5"/></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.5 12.5l4.2 4.2L18.5 7.5"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 4.6L3.4 17a2 2 0 0 0 1.7 3h13.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 16.8v0" stroke-width="2.2"/></symbol>
+      <symbol id="i-minus" viewBox="0 0 24 24"><path d="M6.5 12h11"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M8 10l4 4 4-4"/></symbol>
+      <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5.5M6.5 11L12 5.5 17.5 11"/></symbol>
+      <symbol id="i-swap" viewBox="0 0 24 24"><path d="M5 8.5h12.5M14.5 5l3.5 3.5-3.5 3.5M19 15.5H6.5M9.5 12L6 15.5 9.5 19"/></symbol>
+      <symbol id="i-pages" viewBox="0 0 24 24"><rect x="7.5" y="3.5" width="12" height="15" rx="1.8"/><path d="M4.5 7v11.5a2 2 0 0 0 2 2H15"/></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M14 4.5h5.5V10M10 19.5H4.5V14M19.5 4.5L13.5 10.5M4.5 19.5l6-6"/></symbol>
+      <symbol id="i-return" viewBox="0 0 24 24"><path d="M19 5.5v6a3 3 0 0 1-3 3H6"/><path d="M9.5 10.5L5.5 14.5l4 4"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- The one live region: app.js writes a short summary here when an answer lands.
+       It sits first so its 1 px box never adds to the page's scroll height. -->
+  <p class="visually-hidden" id="announcer" role="status"></p>
+
+  <div class="app" id="app" data-state="empty">
+    <header class="topbar">
+      <div class="brand" aria-label="Jev">
+        <span class="brand-mark" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+        <span class="brand-name">Jev</span>
+      </div>
+      <div class="segmented mode-switch" id="app-mode" role="radiogroup" aria-label="What to do">
+        <span class="segmented-thumb" aria-hidden="true"></span>
+        <button type="button" role="radio" aria-checked="true" data-mode="ask" class="segment">Ask documents</button>
+        <button type="button" role="radio" aria-checked="false" data-mode="evaluate" class="segment" tabindex="-1">Grade answers</button>
+      </div>
+      <button class="status-pill" id="status" type="button" title="API key status">
+        <span class="dot" aria-hidden="true"></span><span class="status-text">Checking key…</span>
+      </button>
+    </header>
+
+    <!-- First run: choose material -->
+    <section class="welcome" id="welcome" aria-labelledby="welcome-title">
+      <div class="glass welcome-card">
+        <h1 id="welcome-title">What should Jev read?</h1>
+        <p class="lede">Point it at a folder of drawings, manuals or notes. Ask yes/no, choice or scale questions, or have it find something on a page. Jev answers and says how sure it is.</p>
+
+        <form class="path-form" id="path-form" autocomplete="off">
+          <label class="visually-hidden" for="path-input">Folder or file path on this computer</label>
+          <span class="field-icon" aria-hidden="true"><svg><use href="#i-folder"/></svg></span>
+          <input id="path-input" name="path" type="text" spellcheck="false"
+                 placeholder="/Users/you/Documents/drawings" aria-describedby="path-hint">
+          <button class="btn btn-primary" type="submit" id="path-submit">Open</button>
+        </form>
+        <p class="hint" id="path-hint">A folder path on this computer. Subfolders are included.</p>
+
+        <div class="divider" role="presentation"><span>or</span></div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button"
+             aria-label="Drop files or a folder here, or press Enter to choose files">
+          <svg class="dropzone-icon" aria-hidden="true"><use href="#i-upload"/></svg>
+          <p class="dropzone-title">Drop files or a folder here</p>
+          <p class="dropzone-sub">PDF, images, text · up to 600 MB</p>
+          <div class="dropzone-actions">
+            <button class="btn btn-glass" type="button" id="choose-files">Choose files</button>
+            <button class="btn btn-glass" type="button" id="choose-folder">Choose folder</button>
+          </div>
+          <input type="file" id="file-input" multiple hidden
+                 accept=".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,.txt,.md,.markdown,.csv,.json,.log,.rst">
+          <input type="file" id="folder-input" multiple webkitdirectory hidden>
+        </div>
+        <p class="form-error" id="load-error" role="alert" hidden></p>
+        <div class="loading-line" id="load-progress" hidden>
+          <span class="spinner" aria-hidden="true"></span><span id="load-progress-text">Reading files…</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Working screen -->
+    <aside class="library glass glass-heavy" id="library" aria-labelledby="library-title" hidden>
+      <div class="library-head">
+        <div class="library-title-row">
+          <svg class="library-icon" aria-hidden="true"><use href="#i-folder"/></svg>
+          <h2 id="library-title" class="library-name">Library</h2>
+        </div>
+        <p class="library-meta" id="library-meta"></p>
+      </div>
+      <ul class="doc-list" id="doc-list"></ul>
+      <div class="library-warnings" id="library-warnings" hidden></div>
+      <button class="btn btn-glass btn-block" type="button" id="change-source">
+        <svg aria-hidden="true"><use href="#i-swap"/></svg>Change material
+      </button>
+    </aside>
+
+    <main class="workspace" id="workspace" hidden>
+      <form class="composer glass" id="composer" autocomplete="off" novalidate>
+        <div class="segmented" id="kind" role="radiogroup" aria-label="Question type">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" role="radio" aria-checked="true" data-kind="yesno" class="segment">
+            <svg aria-hidden="true"><use href="#i-yesno"/></svg><span>Yes / No</span></button>
+          <button type="button" role="radio" aria-checked="false" data-kind="choice" class="segment" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-choice"/></svg><span>Choice</span></button>
+          <button type="button" role="radio" aria-checked="false" data-kind="scale" class="segment" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-scale"/></svg><span>Scale</span></button>
+          <button type="button" role="radio" aria-checked="false" data-kind="locate" class="segment" tabindex="-1">
+            <svg aria-hidden="true"><use href="#i-locate"/></svg><span>Locate</span></button>
+        </div>
+
+        <label class="visually-hidden" for="question">Question</label>
+        <textarea id="question" rows="1" maxlength="4000" spellcheck="true"
+                  placeholder="Is the F1 wall load-bearing?"></textarea>
+
+        <div class="options" id="options" hidden>
+          <div class="options-head">
+            <span class="options-label" id="options-label">Options</span>
+            <label class="switch" id="not-stated-wrap" title="Lets Jev say the material does not answer the question, instead of guessing">
+              <input type="checkbox" id="not-stated" checked>
+              <span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span>
+              <span>Allow “Not stated”</span>
+            </label>
+          </div>
+          <ul class="chips" id="chips" aria-labelledby="options-label"></ul>
+          <div class="chip-input-row">
+            <label class="visually-hidden" for="option-input">Add an option</label>
+            <input id="option-input" type="text" maxlength="200"
+                   placeholder="Add an option and press Enter">
+            <button type="button" class="btn btn-quiet btn-icon" id="option-add" aria-label="Add option">
+              <svg aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+          </div>
+        </div>
+
+        <div class="composer-foot">
+          <div class="pickers">
+            <label class="picker" title="What Jev reads on each page">
+              <span class="picker-label">Reads</span>
+              <select id="mode" aria-label="What Jev reads">
+                <option value="auto">Text + image</option>
+                <option value="text">Text only</option>
+                <option value="image">Image only</option>
+              </select>
+              <svg class="picker-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </label>
+            <label class="picker" title="Whether Jev answers from the best page or reads everything at once">
+              <span class="picker-label">Scope</span>
+              <select id="scope" aria-label="Scope">
+                <option value="auto">Automatic</option>
+                <option value="page">Best page</option>
+                <option value="all">All pages</option>
+              </select>
+              <svg class="picker-chevron" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </label>
+          </div>
+          <button class="btn btn-primary btn-ask" type="submit" id="ask">
+            <span class="btn-ask-label">Ask</span>
+            <span class="kbd" aria-hidden="true"><svg><use href="#i-return"/></svg></span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+        <p class="form-error" id="ask-error" role="alert" hidden></p>
+      </form>
+
+      <section class="answers" id="answers" aria-label="Answers"></section>
+    </main>
+
+    <!-- Grade generated answers against golden answers -->
+    <section class="evaluate" id="evaluate" aria-labelledby="evaluate-title">
+      <div class="glass evaluate-card">
+        <h1 id="evaluate-title">Grade pipeline answers</h1>
+        <p class="lede">Load the golden dataset once, then drop the pipeline's outputs (questions, answers and sources). Jev pairs each answer with its golden answer and grades it while you watch: how likely it is to be truthful and complete, and which answers a person should check.</p>
+        <div class="eval-slots">
+          <div class="dropzone eval-slot" id="golden-drop" tabindex="0" role="button"
+               aria-label="Golden dataset: drop a spreadsheet, or press Enter to choose one">
+            <span class="slot-step" aria-hidden="true">1</span>
+            <p class="dropzone-title">Golden dataset</p>
+            <p class="dropzone-sub" id="golden-name">Columns question and answer · .xlsx or .csv</p>
+            <button class="btn btn-glass" type="button" id="golden-choose">Choose file</button>
+            <input type="file" id="golden-input" accept=".xlsx,.csv" hidden>
+          </div>
+          <div class="dropzone eval-slot" id="outputs-drop" tabindex="0" role="button"
+               aria-label="Pipeline outputs: drop a spreadsheet, or press Enter to choose one">
+            <span class="slot-step" aria-hidden="true">2</span>
+            <p class="dropzone-title">Pipeline outputs</p>
+            <p class="dropzone-sub" id="outputs-name">The RAG pipeline's report with its answers (question, answer, sources) · grading starts when dropped</p>
+            <button class="btn btn-glass" type="button" id="outputs-choose">Choose file</button>
+            <input type="file" id="outputs-input" accept=".xlsx,.csv" hidden>
+          </div>
+          <div class="dropzone eval-slot eval-slot-optional" id="judge-drop" tabindex="0" role="button"
+               aria-label="Optional: another judge's verdicts, drop a JSON lines file or press Enter to choose one">
+            <span class="slot-step" aria-hidden="true">3</span>
+            <p class="dropzone-title">Other judge's verdicts <span class="optional">optional</span></p>
+            <p class="dropzone-sub" id="judge-name">e.g. an LLM judge run (.jsonl) · shown next to Jev's grades</p>
+            <button class="btn btn-glass" type="button" id="judge-choose">Choose file</button>
+            <input type="file" id="judge-input" accept=".jsonl,.json" hidden>
+          </div>
+        </div>
+        <div class="eval-run">
+          <button class="btn btn-primary" type="button" id="eval-run" disabled>Grade with Jev</button>
+          <p class="hint" id="eval-hint">Already have one file with question, answer and generated_answer? <button class="link-button" type="button" id="eval-choose">Grade that file</button></p>
+          <input type="file" id="eval-input" accept=".xlsx,.csv" hidden>
+        </div>
+        <p class="form-error" id="eval-error" role="alert" hidden></p>
+        <div class="eval-progress" id="eval-progress" hidden>
+          <div class="eval-progress-track"><span id="eval-progress-bar"></span></div>
+          <span id="eval-progress-text">Jev is grading…</span>
+        </div>
+      </div>
+
+      <div class="eval-results" id="eval-results" hidden>
+        <div class="eval-summary" id="eval-summary"></div>
+        <div class="glass eval-systems" id="eval-systems" hidden></div>
+        <div class="glass eval-systems" id="eval-judges" hidden></div>
+        <div class="eval-toolbar">
+          <div class="segmented eval-filter" id="eval-filter" role="radiogroup" aria-label="Show rows">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-filter="all" class="segment">All</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="review" class="segment" tabindex="-1">Review</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="incomplete" class="segment" tabindex="-1">Incomplete</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="fail" class="segment" tabindex="-1">Fail</button>
+            <button type="button" role="radio" aria-checked="false" data-filter="pass" class="segment" tabindex="-1">Pass</button>
+          </div>
+          <div class="eval-downloads">
+            <a class="btn btn-glass" id="eval-xlsx" href="#" download>Download Excel</a>
+            <a class="btn btn-glass" id="eval-csv" href="#" download>CSV</a>
+          </div>
+        </div>
+        <div class="glass eval-table-wrap">
+          <table class="eval-table">
+            <thead id="eval-head"><tr><th class="num">#</th><th>Question</th><th>Golden answer</th><th>Pipeline answer and sources</th>
+              <th>Truthful</th><th class="num">Complete</th><th>Verdict</th></tr></thead>
+            <tbody id="eval-rows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-title">
+    <div class="viewer-sheet glass">
+      <header class="viewer-head">
+        <h2 id="viewer-title" class="viewer-title"></h2>
+        <div class="viewer-tools">
+          <div class="segmented segmented-small" id="viewer-view" role="radiogroup" aria-label="Show">
+            <span class="segmented-thumb" aria-hidden="true"></span>
+            <button type="button" role="radio" aria-checked="true" data-view="image" class="segment">Page</button>
+            <button type="button" role="radio" aria-checked="false" data-view="text" class="segment" tabindex="-1">Text</button>
+          </div>
+          <button class="btn btn-quiet btn-icon" type="button" id="viewer-close" aria-label="Close">
+            <svg aria-hidden="true"><use href="#i-close"/></svg></button>
+        </div>
+      </header>
+      <div class="viewer-body" id="viewer-body">
+        <figure class="viewer-figure" id="viewer-figure">
+          <span class="locate-box" id="viewer-box" hidden></span>
+        </figure>
+        <pre class="viewer-text" id="viewer-text" hidden></pre>
+      </div>
+    </div>
+  </dialog>
+
+  <template id="answer-template">
+    <article class="answer glass">
+      <header class="answer-head">
+        <span class="answer-kind" aria-hidden="true"><svg><use href="#i-yesno"/></svg></span>
+        <p class="answer-question"></p>
+        <button class="btn btn-quiet btn-icon answer-expand" type="button" aria-expanded="false" aria-label="Show details" hidden>
+          <svg aria-hidden="true"><use href="#i-chevron"/></svg></button>
+      </header>
+      <div class="answer-main">
+        <div class="verdict">
+          <span class="verdict-icon" aria-hidden="true"><svg><use href="#i-check"/></svg></span>
+          <p class="verdict-label"></p>
+        </div>
+        <div class="certainty">
+          <div class="gauge" role="meter" aria-valuemin="0" aria-valuemax="100" aria-label="Certainty">
+            <span class="gauge-fill"></span>
+            <span class="gauge-mark" title="Sure threshold"></span>
+          </div>
+          <p class="certainty-text"><span class="certainty-value"></span><span class="badge"></span></p>
+        </div>
+      </div>
+      <div class="odds" hidden>
+        <p class="section-label">Odds per option</p>
+        <ul class="probs"></ul>
+      </div>
+      <div class="scale-track" hidden><span class="scale-dot"></span></div>
+      <div class="evidence">
+        <p class="section-label">Evidence</p>
+        <div class="evidence-pages"></div>
+      </div>
+      <ul class="notes" hidden></ul>
+      <details class="trace">
+        <summary><span class="meta"></span><span class="trace-toggle">How Jev got here<svg aria-hidden="true"><use href="#i-chevron"/></svg></span></summary>
+        <div class="trace-body"></div>
+      </details>
+    </article>
+  </template>
+</body>
+</html>

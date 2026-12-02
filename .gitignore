@@ -1,0 +1,23 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+mlruns/
+mlartifacts/
+logs/
+.env
+k.txt
+.openrouter_key
+*.key
+runs/
+mlflow.db
+.impeccable/review/
+.playwright-mcp/
+
+# Client data (Granlund drawings, the question sets written from them, and the reports that quote
+# them) stays out of git; it is shared separately (README, "Data files").
+datasets/
+reports/
+*.pdf

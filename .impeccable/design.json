@@ -1,0 +1,418 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T19:42:55+00:00",
+  "title": "Design System: Jev",
+  "extensions": {
+    "colorMeta": {
+      "accent": {
+        "role": "primary",
+        "displayName": "Instrument Blue",
+        "canonical": "oklch(53.5% 0.19 258)",
+        "tonalRamp": [
+          "oklch(15% 0.086 258)",
+          "oklch(26% 0.115 258)",
+          "oklch(37% 0.143 258)",
+          "oklch(48% 0.172 258)",
+          "oklch(59% 0.180 258)",
+          "oklch(70% 0.151 258)",
+          "oklch(82% 0.120 258)",
+          "oklch(95% 0.086 258)"
+        ]
+      },
+      "yes": {
+        "role": "secondary",
+        "displayName": "Verdict Green",
+        "canonical": "oklch(49% 0.12 150)",
+        "tonalRamp": [
+          "oklch(15% 0.064 150)",
+          "oklch(26% 0.085 150)",
+          "oklch(37% 0.106 150)",
+          "oklch(48% 0.127 150)",
+          "oklch(59% 0.132 150)",
+          "oklch(70% 0.111 150)",
+          "oklch(82% 0.088 150)",
+          "oklch(95% 0.064 150)"
+        ]
+      },
+      "no": {
+        "role": "secondary",
+        "displayName": "Verdict Red",
+        "canonical": "oklch(53% 0.21 22)",
+        "tonalRamp": [
+          "oklch(15% 0.091 22)",
+          "oklch(26% 0.121 22)",
+          "oklch(37% 0.151 22)",
+          "oklch(48% 0.181 22)",
+          "oklch(59% 0.189 22)",
+          "oklch(70% 0.159 22)",
+          "oklch(82% 0.126 22)",
+          "oklch(95% 0.091 22)"
+        ]
+      },
+      "warn": {
+        "role": "secondary",
+        "displayName": "Check-This Amber",
+        "canonical": "oklch(48% 0.11 60)",
+        "tonalRamp": [
+          "oklch(15% 0.064 60)",
+          "oklch(26% 0.085 60)",
+          "oklch(37% 0.106 60)",
+          "oklch(48% 0.127 60)",
+          "oklch(59% 0.132 60)",
+          "oklch(70% 0.111 60)",
+          "oklch(82% 0.088 60)",
+          "oklch(95% 0.064 60)"
+        ]
+      },
+      "ground": {
+        "role": "neutral",
+        "displayName": "Cool Mist Ground",
+        "canonical": "oklch(94% 0.01 265)",
+        "tonalRamp": [
+          "oklch(15% 0.007 265)",
+          "oklch(26% 0.009 265)",
+          "oklch(37% 0.011 265)",
+          "oklch(48% 0.014 265)",
+          "oklch(59% 0.014 265)",
+          "oklch(70% 0.012 265)",
+          "oklch(82% 0.009 265)",
+          "oklch(95% 0.007 265)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(19% 0.025 265)",
+        "tonalRamp": [
+          "oklch(15% 0.011 265)",
+          "oklch(26% 0.015 265)",
+          "oklch(37% 0.019 265)",
+          "oklch(48% 0.023 265)",
+          "oklch(59% 0.024 265)",
+          "oklch(70% 0.020 265)",
+          "oklch(82% 0.016 265)",
+          "oklch(95% 0.011 265)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Slate",
+        "canonical": "oklch(43% 0.025 265)",
+        "tonalRamp": [
+          "oklch(15% 0.011 265)",
+          "oklch(26% 0.015 265)",
+          "oklch(37% 0.019 265)",
+          "oklch(48% 0.023 265)",
+          "oklch(59% 0.024 265)",
+          "oklch(70% 0.020 265)",
+          "oklch(82% 0.016 265)",
+          "oklch(95% 0.011 265)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Pewter",
+        "canonical": "oklch(51% 0.022 265)",
+        "tonalRamp": [
+          "oklch(15% 0.010 265)",
+          "oklch(26% 0.013 265)",
+          "oklch(37% 0.017 265)",
+          "oklch(48% 0.020 265)",
+          "oklch(59% 0.021 265)",
+          "oklch(70% 0.017 265)",
+          "oklch(82% 0.014 265)",
+          "oklch(95% 0.010 265)"
+        ]
+      },
+      "glass": {
+        "role": "neutral",
+        "displayName": "Clear Glass",
+        "canonical": "rgba(255, 255, 255, 0.56)",
+        "darkValue": "rgba(34, 39, 52, 0.52)"
+      },
+      "glass-heavy": {
+        "role": "neutral",
+        "displayName": "Heavy Glass",
+        "canonical": "rgba(244, 247, 252, 0.70)",
+        "darkValue": "rgba(22, 26, 36, 0.66)"
+      },
+      "lens-body": {
+        "role": "neutral",
+        "displayName": "Lens body",
+        "canonical": "rgba(253, 254, 255, 0.95)",
+        "darkValue": "rgba(60, 66, 84, 0.96)"
+      },
+      "field-blue": {
+        "role": "neutral",
+        "displayName": "Field Blue"
+      },
+      "field-violet": {
+        "role": "neutral",
+        "displayName": "Field Violet"
+      },
+      "field-mint": {
+        "role": "neutral",
+        "displayName": "Field Mint"
+      },
+      "field-peach": {
+        "role": "neutral",
+        "displayName": "Field Peach"
+      },
+      "accent-dark": {
+        "role": "primary",
+        "displayName": "Instrument Blue (dark text)"
+      },
+      "accent-fill-dark": {
+        "role": "primary",
+        "displayName": "Instrument Blue (dark fill)"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Verdict",
+        "purpose": "The answer word, coloured by tone; 24px unknown, 22px collapsed, 26px under 520px."
+      },
+      "headline": {
+        "displayName": "Welcome Headline",
+        "purpose": "The empty-state question card."
+      },
+      "title": {
+        "displayName": "Library Title",
+        "purpose": "Library name and similar panel titles."
+      },
+      "body-large": {
+        "displayName": "Question",
+        "purpose": "The question field (17px under 520px)."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default text; lede 16px/1.55 at 54ch."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Section labels and badges, sentence case, 590 weight."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "File paths and extracted page text only."
+      }
+    },
+    "shadows": [
+      {
+        "name": "ambient",
+        "value": "0 1px 2px rgba(22, 32, 58, 0.06), 0 12px 32px rgba(22, 32, 58, 0.10)",
+        "purpose": "Every resting glass panel. Dark: 0 1px 2px rgba(0,0,0,0.30), 0 14px 36px rgba(0,0,0,0.38)."
+      },
+      {
+        "name": "lift",
+        "value": "0 2px 4px rgba(22, 32, 58, 0.08), 0 20px 48px rgba(22, 32, 58, 0.16)",
+        "purpose": "Composer while focused."
+      },
+      {
+        "name": "glass-rim",
+        "value": "inset 1px 1px 0 var(--glass-rim), inset -1px -1px 0 var(--glass-rim-low)",
+        "purpose": "Light catch on every glass panel, layered before the ambient shadow."
+      },
+      {
+        "name": "button-primary",
+        "value": "inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 1px 2px rgba(16, 24, 40, 0.14), 0 6px 14px rgba(16, 24, 40, 0.14)",
+        "purpose": "The solid primary button."
+      },
+      {
+        "name": "page-card",
+        "value": "0 1px 2px rgba(22, 32, 58, 0.08), 0 6px 16px rgba(22, 32, 58, 0.10)",
+        "purpose": "Evidence thumbnails at rest."
+      },
+      {
+        "name": "page-card-hover",
+        "value": "0 2px 4px rgba(22, 32, 58, 0.10), 0 12px 24px rgba(22, 32, 58, 0.16)",
+        "purpose": "Evidence thumbnails on hover, with a 2px rise."
+      }
+    ],
+    "materials": [
+      {
+        "name": "glass",
+        "value": "background: var(--glass); backdrop-filter: blur(30px) saturate(180%); border: 1px solid var(--glass-edge); border-radius: 22px",
+        "purpose": "Standard panels (composer, answers, welcome card)."
+      },
+      {
+        "name": "glass-heavy",
+        "value": "background: var(--glass-heavy); backdrop-filter: blur(44px) saturate(180%)",
+        "purpose": "Library sidebar; the viewer sheet uses 40px."
+      },
+      {
+        "name": "glass-collapsed",
+        "value": "backdrop-filter: blur(20px) saturate(180%)",
+        "purpose": "Older, compacted answers."
+      },
+      {
+        "name": "lens",
+        "value": "backdrop-filter: blur(0.6px) saturate(210%) brightness(1.08)",
+        "purpose": "Segmented-control thumb."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Materialise (520ms), gauge fill (1100ms), sheet-in (420ms), chevrons and thumbnails."
+      },
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Segmented lens travel (460ms) and switch knob (280ms)."
+      },
+      {
+        "name": "state",
+        "value": "160ms ease",
+        "purpose": "Colour and background transitions on controls."
+      },
+      {
+        "name": "press",
+        "value": "scale(0.97) over 60ms",
+        "purpose": "Button active state."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "durations collapse to 1ms; answers fade in over 200ms",
+        "purpose": "prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "860px"
+      },
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "max-width",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The single solid action (Ask, Open).",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Ask</button>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:590 15px/1 var(--font);cursor:pointer;transition:background-color 160ms ease,transform 120ms ease;} .ds-btn:active{transform:scale(.97);transition-duration:60ms;} .ds-btn:focus-visible{outline:3px solid var(--accent-ring);outline-offset:2px;} .ds-btn-primary{background:var(--accent-fill);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 1px 2px rgba(16,24,40,.14),0 6px 14px rgba(16,24,40,.14);} .ds-btn-primary:hover{background:var(--accent-fill-hover);}"
+    },
+    {
+      "name": "Glass Button",
+      "kind": "button",
+      "refersTo": "button-glass",
+      "description": "Secondary action raised on glass (Choose files, Change material).",
+      "html": "<button class=\"ds-btn ds-btn-glass\">Change material</button>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:590 15px/1 var(--font);cursor:pointer;transition:background-color 160ms ease,transform 120ms ease;} .ds-btn:active{transform:scale(.97);transition-duration:60ms;} .ds-btn:focus-visible{outline:3px solid var(--accent-ring);outline-offset:2px;} .ds-btn-glass{background:var(--glass-light);color:var(--ink);border-color:var(--glass-edge);box-shadow:inset 1px 1px 0 var(--glass-rim),0 1px 2px rgba(22,32,58,.06);} .ds-btn-glass:hover{background:var(--glass-rim);}"
+    },
+    {
+      "name": "Quiet Button",
+      "kind": "button",
+      "refersTo": "button-quiet",
+      "description": "Transparent tertiary action and icon buttons.",
+      "html": "<button class=\"ds-btn ds-btn-quiet\">Close</button>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);}.ds-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 18px;border-radius:999px;border:1px solid transparent;font:590 15px/1 var(--font);cursor:pointer;transition:background-color 160ms ease,transform 120ms ease;} .ds-btn:active{transform:scale(.97);transition-duration:60ms;} .ds-btn:focus-visible{outline:3px solid var(--accent-ring);outline-offset:2px;} .ds-btn-quiet{background:transparent;color:var(--ink-2);} .ds-btn-quiet:hover{background:var(--neutral-soft);color:var(--ink);}"
+    },
+    {
+      "name": "Glass Panel",
+      "kind": "card",
+      "refersTo": "glass-panel",
+      "description": "The base material for every surface: blur, saturation, rims, ambient shadow.",
+      "html": "<div class=\"ds-field\"><div class=\"ds-glass\"><strong>Library</strong><p>PDF · 15 pages</p></div></div>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-field{padding:24px;background:radial-gradient(60% 80% at 15% 20%,rgba(74,146,255,.62),transparent 70%),radial-gradient(60% 80% at 90% 80%,rgba(72,206,180,.5),transparent 70%),var(--ground);} .ds-glass{background:var(--glass);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border:1px solid var(--glass-edge);border-radius:22px;box-shadow:inset 1px 1px 0 var(--glass-rim),inset -1px -1px 0 var(--glass-rim-low),var(--shadow);padding:18px 20px;} .ds-glass p{margin:4px 0 0;color:var(--ink-2);font-size:13px;}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "custom",
+      "refersTo": "segmented-control",
+      "description": "Question-type picker; the thumb is a glass lens that springs between segments.",
+      "html": "<div class=\"ds-seg\" style=\"--index:0\"><span class=\"ds-seg-thumb\"></span><button class=\"ds-seg-item is-on\"><svg viewBox=\"0 0 24 24\" width=\"17\" height=\"17\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M8.3 12.2l2.5 2.5 4.9-5.4\"/></svg><span>Yes / No</span></button><button class=\"ds-seg-item\"><span>Choice</span></button><button class=\"ds-seg-item\"><span>Scale</span></button><button class=\"ds-seg-item\"><span>Locate</span></button></div>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-seg{--count:4;position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:3px;border-radius:13px;background:var(--track);isolation:isolate;} .ds-seg-thumb{position:absolute;z-index:1;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/4);transform:translateX(calc(var(--index)*100%));border-radius:10px;background:radial-gradient(120% 150% at 50% 120%,var(--lens-spec),transparent 55%),radial-gradient(140% 120% at 50% 50%,transparent 45%,var(--lens-edge) 100%),var(--lens);-webkit-backdrop-filter:blur(.6px) saturate(210%) brightness(1.08);backdrop-filter:blur(.6px) saturate(210%) brightness(1.08);box-shadow:inset 0 1.5px 0 var(--lens-rim),inset 1.5px 0 0 var(--lens-rim-low),inset -1px 0 0 var(--lens-rim-low),inset 0 -1px 0 var(--lens-rim-low),inset 0 -7px 10px -8px var(--lens-shade),0 0 0 .5px var(--lens-outline),0 1px 1px rgba(22,32,58,.06),0 5px 14px rgba(22,32,58,.16);transition:transform 460ms var(--ease-spring);} .ds-seg-thumb::after{content:'';position:absolute;inset:1.5px 6px 56% 6px;border-radius:8px 8px 50% 50%/8px 8px 100% 100%;background:linear-gradient(180deg,var(--lens-spec),transparent);} .ds-seg-item{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:0 10px;border:0;background:transparent;border-radius:10px;font:510 14px/1 var(--font);color:var(--ink-2);cursor:pointer;transition:color 160ms ease;} .ds-seg-item:hover{color:var(--ink);} .ds-seg-item.is-on{color:var(--ink);font-weight:590;} .ds-seg-item.is-on>*{transform:scale(1.06);} .ds-seg-item.is-on svg{color:var(--accent);} .ds-seg-item:focus-visible{outline:3px solid var(--accent-ring);outline-offset:-2px;}"
+    },
+    {
+      "name": "Certainty Gauge",
+      "kind": "custom",
+      "refersTo": "certainty-gauge",
+      "description": "Glass tube filled with liquid to Jev's certainty, tick at the 90% sure threshold; blue when sure, amber below.",
+      "html": "<div class=\"ds-cert\"><div class=\"ds-gauge\" style=\"--value:96\"><span class=\"ds-gauge-fill\"></span><span class=\"ds-gauge-mark\"></span></div><p class=\"ds-cert-text\"><b>96% certain</b><span class=\"ds-badge\">Sure</span></p></div>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-cert{display:grid;gap:8px;width:260px;} .ds-gauge{--liquid:var(--accent-fill);position:relative;height:16px;border-radius:999px;background:var(--track);box-shadow:inset 0 1px 2px rgba(16,24,40,.14),inset 0 -1px 0 var(--glass-rim-low);} .ds-gauge-fill{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)*var(--value)/100);border-radius:inherit;overflow:hidden;background:linear-gradient(180deg,color-mix(in srgb,var(--liquid) 62%,white) 0%,var(--liquid) 48%,color-mix(in srgb,var(--liquid) 82%,black) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.5);transition:width 1100ms var(--ease-out);} .ds-gauge-fill::before{content:'';position:absolute;left:5px;right:12px;top:2px;height:3px;border-radius:3px;background:rgba(255,255,255,.42);} .ds-gauge-fill::after{content:'';position:absolute;top:0;bottom:0;right:0;width:12px;border-radius:inherit;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55));} .ds-gauge-mark{position:absolute;left:90%;top:-4px;bottom:-4px;width:2px;border-radius:2px;background:var(--ink-2);opacity:.6;} .ds-cert-text{margin:0;display:flex;justify-content:space-between;align-items:center;font-size:14px;font-variant-numeric:tabular-nums;} .ds-badge{padding:3px 10px 3px 8px;border-radius:999px;font-size:12.5px;font-weight:590;background:var(--yes-soft);color:var(--yes);}"
+    },
+    {
+      "name": "Review Badge",
+      "kind": "chip",
+      "refersTo": "badge-review",
+      "description": "Below-threshold flag; its sibling Sure badge uses yes-soft and yes.",
+      "html": "<span class=\"ds-badge-review\">Check this</span>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-badge-review{display:inline-flex;align-items:center;gap:5px;padding:3px 10px 3px 8px;border-radius:999px;font:590 12.5px/1.5 var(--font);background:var(--warn-soft);color:var(--warn);}"
+    },
+    {
+      "name": "Picker",
+      "kind": "input",
+      "refersTo": "picker",
+      "description": "Capsule select with a tertiary label and bold current value (Reads, Scope).",
+      "html": "<label class=\"ds-picker\"><span class=\"ds-picker-label\">Reads</span><select><option>Text + image</option><option>Text only</option></select></label>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-picker{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 12px;border-radius:999px;background:var(--neutral-soft);font-size:13px;cursor:pointer;transition:background-color 160ms ease;} .ds-picker:hover{background:var(--track);} .ds-picker:focus-within{box-shadow:0 0 0 3px var(--accent-ring);} .ds-picker-label{color:var(--ink-3);} .ds-picker select{border:0;background:transparent;font:590 13px var(--font);color:var(--ink);outline:0;}"
+    },
+    {
+      "name": "Path Field",
+      "kind": "input",
+      "refersTo": "path-field",
+      "description": "Monospace folder-path capsule with an inline Open button.",
+      "html": "<form class=\"ds-path\"><input placeholder=\"/Users/you/Documents/drawings\"><button type=\"button\" class=\"ds-path-btn\">Open</button></form>",
+      "css": ":host{--ground:#e8ecf4;--ink:#101521;--ink-2:#4a5263;--ink-3:#5f6778;--line:rgba(16,21,33,.10);--track:rgba(96,108,132,.16);--neutral-soft:rgba(96,108,132,.14);--glass:rgba(255,255,255,.56);--glass-heavy:rgba(244,247,252,.70);--glass-light:rgba(255,255,255,.74);--glass-edge:rgba(255,255,255,.70);--glass-rim:rgba(255,255,255,.85);--glass-rim-low:rgba(255,255,255,.30);--shadow:0 1px 2px rgba(22,32,58,.06),0 12px 32px rgba(22,32,58,.10);--accent:#0a66d8;--accent-fill:#0a66d8;--accent-fill-hover:#0858bd;--accent-soft:rgba(10,102,216,.12);--accent-ring:rgba(10,102,216,.38);--yes:#11733a;--yes-soft:rgba(47,180,95,.16);--warn:#8a4b00;--warn-soft:rgba(255,159,10,.20);--lens-body:rgba(253,254,255,.95);--lens-edge:rgba(255,255,255,.62);--lens-rim:rgba(255,255,255,1);--lens-rim-low:rgba(255,255,255,.55);--lens-cap:rgba(255,255,255,.38);--lens-shade:rgba(16,24,40,.20);--lens-outline:rgba(16,24,40,.08);--ease-out:cubic-bezier(0.32,0.72,0,1);--ease-spring:cubic-bezier(0.22,1,0.36,1);--font:-apple-system,BlinkMacSystemFont,'SF Pro Text',system-ui,'Segoe UI',Roboto,sans-serif;--mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-family:var(--font);color:var(--ink);} .ds-path{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 14px;border-radius:999px;background:var(--neutral-soft);border:1px solid transparent;transition:box-shadow 160ms ease,border-color 160ms ease,background-color 160ms ease;width:420px;} .ds-path:focus-within{border-color:var(--accent);background:var(--glass-light);box-shadow:0 0 0 4px var(--accent-soft);} .ds-path input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:15px/1.4 var(--mono);padding:8px 4px;color:var(--ink);} .ds-path input::placeholder{color:var(--ink-3);} .ds-path-btn{min-height:40px;padding:0 18px;border-radius:999px;border:0;background:var(--accent-fill);color:#fff;font:590 15px var(--font);cursor:pointer;} .ds-path-btn:hover{background:var(--accent-fill-hover);}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Glass Instrument",
+    "overview": "Jev is a measuring instrument rendered in Apple-style liquid glass. Translucent white panels float over a soft, out-of-focus colour field of blue, violet, mint and peach; each panel blurs and saturates what lies behind it and catches light on a bright top-left rim. Everything on screen serves one reading: the decision, how sure Jev is, and the page it came from. The answer is a typed verdict, set large and coloured by its meaning, beside a liquid-filled gauge with a tick at the sure threshold. It is never a prose bubble.\n\nDensity is low and deliberate: a heavier glass library on the left, a single composer, and answers stacked newest first, with older answers collapsing to a quieter, thinner glass. Controls are capsules. The system type stack carries the Apple voice. Light is the default and dark follows the operating system; reduced transparency, increased contrast and forced colours each have their own fallback, so the glass is a layer that can be removed without breaking the reading.",
+    "keyCharacteristics": [
+      "Translucent glass panels (blur 30px, 44px for the heavy tier, saturate 180%) with inset rims over a five-blob radial colour field.",
+      "One blue accent for action and focus; green, red and amber carry meaning only (Yes, No, Check this).",
+      "Capsule geometry for every interactive control; 22px panels; 10px inner surfaces.",
+      "Signature instruments: the glass-lens segmented thumb and the liquid certainty gauge.",
+      "Every glass effect has a reduced-transparency, high-contrast and forced-colors fallback."
+    ],
+    "rules": [
+      {
+        "name": "The Meaning-Only Colour Rule",
+        "body": "Green, red and amber appear only where they state a verdict or a check. Blue is the single action colour. No other hues are introduced on glass.",
+        "section": "colors"
+      },
+      {
+        "name": "The Gauge Agrees With The Badge Rule",
+        "body": "The certainty liquid is blue at or above the sure threshold and amber below it, matching the badge; the verdict's own green or red stays on the verdict word and icon, never in the gauge.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Numbers Rule",
+        "body": "Certainty values, page counts, costs, probabilities and trace tables use `font-variant-numeric: tabular-nums`.",
+        "section": "typography"
+      },
+      {
+        "name": "The Removable Glass Rule",
+        "body": "Glass is a layer, not a dependency. Under reduced transparency the panels become near-opaque and blur is removed; under increased contrast blur is removed and edges take ink; under forced colours panels and controls get a CanvasText border and the fills use Highlight.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do build every new panel from the glass recipe: glass fill, blur(30px) saturate(180%), 1px glass edge, inset rims, Ambient shadow, 22px corners.",
+      "Do keep blue the only action colour and reserve green, red and amber for verdicts and checks.",
+      "Do shape every interactive control as a capsule (999px).",
+      "Do show certainty as the liquid gauge with the threshold tick, paired with a Sure or Check this badge.",
+      "Do give every new glass effect a reduced-transparency, high-contrast and forced-colors fallback.",
+      "Do use tabular figures for any number the user compares."
+    ],
+    "donts": [
+      "Don't render answers as prose chat bubbles; an answer is a typed verdict, a certainty and an evidence page.",
+      "Don't colour the gauge liquid with the verdict's green or red.",
+      "Don't use hard-offset or coloured shadows; depth is translucency plus soft cool ambient shadow.",
+      "Don't set labels in uppercase or with wide tracking; labels are sentence case at 590 weight.",
+      "Don't use icon fonts or emoji glyphs; icons are inline SVG line drawings at 1.8px stroke."
+    ]
+  }
+}
